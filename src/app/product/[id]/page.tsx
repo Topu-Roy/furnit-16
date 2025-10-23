@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import { Heart, RotateCcw, Shield, Truck } from "lucide-react";
 import Link from "next/link";
 import { dummyProducts } from "@/lib/dummy-data";
@@ -9,8 +9,9 @@ import { Header } from "@/components/header";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
 
-export default function ProductPage({ params }: { params: { id: string } }) {
-  const product = dummyProducts.find(p => p.id === params.id);
+export default function ProductPage({ params }: PageProps<"/product/[id]">) {
+  const productId = use(params).id;
+  const product = dummyProducts.find(p => p.id === productId);
   const [selectedVariant, setSelectedVariant] = useState(product?.variants[0]);
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -230,7 +231,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                   <div key={idx} className="border-border border-b pb-6 last:border-b-0">
                     <div className="mb-2 flex items-start justify-between">
                       <div>
-                        <p className="text-foreground font-semibold">{review.reviewerName || "Anonymous"}</p>
+                        <p className="text-foreground font-semibold">{review.reviewerName ?? "Anonymous"}</p>
                         <p className="text-muted-foreground text-sm">{review.date}</p>
                       </div>
                       <span className="text-lg">★ {review.rating}</span>

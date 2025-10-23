@@ -1,0 +1,206 @@
+generator client {
+  provider   = "prisma-client" // ESM-first
+  engineType = "client" // No rust engines
+  output     = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Color {
+  RED
+  GREEN
+  BROWN
+  WHITE
+  BLACK
+}
+
+enum Material {
+  WOOD
+  METAL
+  PLASTIC
+  GLASS
+}
+
+enum Category {
+  CHAIR
+  TABLE
+  BED
+  SOFA
+  WARDROBE
+  RACK
+  LAMP
+}
+
+enum ImageType {
+  DEFAULT
+  SECONDARY
+}
+
+model Image {
+  id        String    @id @default(uuid())
+  variantId String
+  imageUrl  String
+  type      ImageType
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  Variant Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([variantId])
+  @@map("variant_image")
+}
+
+model Variant {
+  id        String   @id @default(uuid())
+  productId String
+  quantity  Int
+  color     Color
+  images    Image[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("variant")
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  title       String
+  description String
+  isLive      Boolean         @default(false)
+  price       Int
+  discount    Int?
+  rating      Int?
+  category    Category
+  variants    Variant[]
+  cartItems   CartItem[]
+  reviews     ProductReview[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([isLive])
+  @@map("product")
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  User    User    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("cart_item")
+}
+
+model ProductReview {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  User    User    @relation(fields: [userId], references: [id])
+  Product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([userId, productId])
+  @@map("product_review")
+}
+
+model User {
+  id             String          @id
+  name           String
+  email          String
+  emailVerified  Boolean         @default(false)
+  image          String?
+  role           String?
+  banned         Boolean?        @default(false)
+  banReason      String?
+  banExpires     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @default(now()) @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  passkeys       Passkey[]
+  cartItems      CartItem[]
+  productReviews ProductReview[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  impersonatedBy String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@map("verification")
+}
+
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String
+  userId       String
+  credentialID String
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime?
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("passkey")
+}
