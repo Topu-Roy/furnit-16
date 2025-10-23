@@ -1,27 +1,26 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { useAuth } from "@/components/auth-context"
+import type React from "react";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth-context";
+import { Button } from "@/components/ui/button";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
-  const router = useRouter()
-  const { login } = useAuth()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter();
+  const { login } = useAuth();
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
+    e.preventDefault();
+    setError("");
 
     if (!email || !password) {
-      setError("Please fill in all fields")
-      return
+      setError("Please fill in all fields");
+      return;
     }
 
     // Mock login - in production, this would call an API
@@ -30,18 +29,18 @@ export default function LoginPage() {
       name: "John Doe",
       email: email,
       avatar: "JD",
-    }
+    };
 
-    login(mockUser)
-    router.push("/")
-  }
+    login(mockUser);
+    router.push("/");
+  };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="bg-background flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Welcome Back</h1>
+        <div className="mb-8 text-center">
+          <h1 className="text-foreground mb-2 text-3xl font-bold">Welcome Back</h1>
           <p className="text-muted-foreground">Sign in to your Furnish account</p>
         </div>
 
@@ -49,45 +48,45 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="email" className="text-foreground mb-2 block text-sm font-medium">
               Email Address
             </label>
             <input
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={e => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-primary w-full rounded-lg border px-4 py-2 transition-all focus:border-transparent focus:ring-2 focus:outline-none"
             />
           </div>
 
           {/* Password */}
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="password" className="text-foreground mb-2 block text-sm font-medium">
               Password
             </label>
             <input
               id="password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={e => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-primary w-full rounded-lg border px-4 py-2 transition-all focus:border-transparent focus:ring-2 focus:outline-none"
             />
           </div>
 
           {/* Error Message */}
           {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm">
+            <div className="bg-destructive/10 border-destructive/20 text-destructive rounded-lg border p-3 text-sm">
               {error}
             </div>
           )}
 
           {/* Remember Me & Forgot Password */}
           <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="w-4 h-4 rounded border-border" />
+            <label className="flex cursor-pointer items-center gap-2">
+              <input type="checkbox" className="border-border h-4 w-4 rounded" />
               <span className="text-muted-foreground">Remember me</span>
             </label>
             <Link href="#" className="text-primary hover:underline">
@@ -96,7 +95,7 @@ export default function LoginPage() {
           </div>
 
           {/* Submit Button */}
-          <Button type="submit" className="w-full py-2 mt-6">
+          <Button type="submit" className="mt-6 w-full py-2">
             Sign In
           </Button>
         </form>
@@ -104,10 +103,10 @@ export default function LoginPage() {
         {/* Divider */}
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-border"></div>
+            <div className="border-border w-full border-t"></div>
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-background text-muted-foreground">Or continue with</span>
+            <span className="bg-background text-muted-foreground px-2">Or continue with</span>
           </div>
         </div>
 
@@ -122,7 +121,7 @@ export default function LoginPage() {
         </div>
 
         {/* Sign Up Link */}
-        <p className="text-center text-sm text-muted-foreground mt-6">
+        <p className="text-muted-foreground mt-6 text-center text-sm">
           Don't have an account?{" "}
           <Link href="/register" className="text-primary font-medium hover:underline">
             Sign up
@@ -130,5 +129,5 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
-  )
+  );
 }

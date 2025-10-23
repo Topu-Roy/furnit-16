@@ -1,4 +1,4 @@
-import type { Product } from "./types"
+import type { Product } from "./types";
 
 export const dummyProducts: Product[] = [
   {
@@ -163,7 +163,8 @@ export const dummyProducts: Product[] = [
     quantity: 45,
     defaultImageUrl: "/placeholder.svg?height=400&width=400",
     imageUrls: ["/placeholder.svg?height=400&width=400", "/placeholder.svg?height=400&width=400"],
-    description: "Clean-lined coffee table with a glass top and metal frame. Perfect for contemporary living spaces.",
+    description:
+      "Clean-lined coffee table with a glass top and metal frame. Perfect for contemporary living spaces.",
     category: "Tables",
     sku: "MIN-COFFEE-001",
     weight: 25,
@@ -189,4 +190,4 @@ export const dummyProducts: Product[] = [
       },
     ],
   },
-]
+];

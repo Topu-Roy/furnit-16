@@ -1,37 +1,37 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { ShoppingCart, Search, Menu } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useState } from "react"
-import { useAuth } from "./auth-context"
-import { ProfileDropdown } from "./profile-dropdown"
+import { useState } from "react";
+import { Menu, Search, ShoppingCart } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "./auth-context";
+import { ProfileDropdown } from "./profile-dropdown";
 
 export function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const { isLoggedIn } = useAuth()
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isLoggedIn } = useAuth();
 
   return (
-    <header className="sticky top-0 z-50 bg-background border-b border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header className="bg-background border-border sticky top-0 z-50 border-b">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">F</span>
+            <div className="bg-primary flex h-8 w-8 items-center justify-center rounded-lg">
+              <span className="text-primary-foreground text-lg font-bold">F</span>
             </div>
-            <span className="font-semibold text-lg hidden sm:inline">Furnish</span>
+            <span className="hidden text-lg font-semibold sm:inline">Furnish</span>
           </Link>
 
           {/* Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link href="/shop" className="text-sm font-medium hover:text-primary transition-colors">
+          <nav className="hidden items-center gap-8 md:flex">
+            <Link href="/shop" className="hover:text-primary text-sm font-medium transition-colors">
               Shop
             </Link>
-            <Link href="/" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/" className="hover:text-primary text-sm font-medium transition-colors">
               About
             </Link>
-            <Link href="/" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/" className="hover:text-primary text-sm font-medium transition-colors">
               Contact
             </Link>
           </nav>
@@ -39,12 +39,12 @@ export function Header() {
           {/* Right Actions */}
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" className="hidden sm:flex">
-              <Search className="w-5 h-5" />
+              <Search className="h-5 w-5" />
             </Button>
             <Link href="/cart">
               <Button variant="ghost" size="icon" className="relative">
-                <ShoppingCart className="w-5 h-5" />
-                <span className="absolute top-1 right-1 w-4 h-4 bg-accent text-accent-foreground text-xs rounded-full flex items-center justify-center">
+                <ShoppingCart className="h-5 w-5" />
+                <span className="bg-accent text-accent-foreground absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full text-xs">
                   0
                 </span>
               </Button>
@@ -68,25 +68,25 @@ export function Header() {
             )}
 
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              <Menu className="w-5 h-5" />
+              <Menu className="h-5 w-5" />
             </Button>
           </div>
         </div>
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <nav className="md:hidden pb-4 flex flex-col gap-2">
-            <Link href="/shop" className="text-sm font-medium hover:text-primary transition-colors py-2">
+          <nav className="flex flex-col gap-2 pb-4 md:hidden">
+            <Link href="/shop" className="hover:text-primary py-2 text-sm font-medium transition-colors">
               Shop
             </Link>
-            <Link href="/" className="text-sm font-medium hover:text-primary transition-colors py-2">
+            <Link href="/" className="hover:text-primary py-2 text-sm font-medium transition-colors">
               About
             </Link>
-            <Link href="/" className="text-sm font-medium hover:text-primary transition-colors py-2">
+            <Link href="/" className="hover:text-primary py-2 text-sm font-medium transition-colors">
               Contact
             </Link>
             {!isLoggedIn && (
-              <div className="flex flex-col gap-2 pt-2 border-t border-border">
+              <div className="border-border flex flex-col gap-2 border-t pt-2">
                 <Link href="/login">
                   <Button variant="ghost" size="sm" className="w-full justify-start">
                     Login
@@ -103,5 +103,5 @@ export function Header() {
         )}
       </div>
     </header>
-  )
+  );
 }

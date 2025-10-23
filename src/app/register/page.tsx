@@ -1,12 +1,11 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { useAuth } from "@/components/auth-context"
+import type React from "react";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth-context";
+import { Button } from "@/components/ui/button";
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -14,39 +13,39 @@ export default function RegisterPage() {
     email: "",
     password: "",
     confirmPassword: "",
-  })
-  const [error, setError] = useState("")
-  const [agreedToTerms, setAgreedToTerms] = useState(false)
-  const router = useRouter()
-  const { login } = useAuth()
+  });
+  const [error, setError] = useState("");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const router = useRouter();
+  const { login } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
+    e.preventDefault();
+    setError("");
 
     if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
-      setError("Please fill in all fields")
-      return
+      setError("Please fill in all fields");
+      return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match")
-      return
+      setError("Passwords do not match");
+      return;
     }
 
     if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters")
-      return
+      setError("Password must be at least 8 characters");
+      return;
     }
 
     if (!agreedToTerms) {
-      setError("Please agree to the terms and conditions")
-      return
+      setError("Please agree to the terms and conditions");
+      return;
     }
 
     // Mock registration - in production, this would call an API
@@ -56,21 +55,21 @@ export default function RegisterPage() {
       email: formData.email,
       avatar: formData.name
         .split(" ")
-        .map((n) => n[0])
+        .map(n => n[0])
         .join("")
         .toUpperCase(),
-    }
+    };
 
-    login(newUser)
-    router.push("/")
-  }
+    login(newUser);
+    router.push("/");
+  };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+    <div className="bg-background flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Create Account</h1>
+        <div className="mb-8 text-center">
+          <h1 className="text-foreground mb-2 text-3xl font-bold">Create Account</h1>
           <p className="text-muted-foreground">Join Furnish and start shopping</p>
         </div>
 
@@ -78,7 +77,7 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Full Name */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="name" className="text-foreground mb-2 block text-sm font-medium">
               Full Name
             </label>
             <input
@@ -88,13 +87,13 @@ export default function RegisterPage() {
               value={formData.name}
               onChange={handleChange}
               placeholder="John Doe"
-              className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-primary w-full rounded-lg border px-4 py-2 transition-all focus:border-transparent focus:ring-2 focus:outline-none"
             />
           </div>
 
           {/* Email */}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="email" className="text-foreground mb-2 block text-sm font-medium">
               Email Address
             </label>
             <input
@@ -104,13 +103,13 @@ export default function RegisterPage() {
               value={formData.email}
               onChange={handleChange}
               placeholder="you@example.com"
-              className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-primary w-full rounded-lg border px-4 py-2 transition-all focus:border-transparent focus:ring-2 focus:outline-none"
             />
           </div>
 
           {/* Password */}
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="password" className="text-foreground mb-2 block text-sm font-medium">
               Password
             </label>
             <input
@@ -120,14 +119,14 @@ export default function RegisterPage() {
               value={formData.password}
               onChange={handleChange}
               placeholder="••••••••"
-              className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-primary w-full rounded-lg border px-4 py-2 transition-all focus:border-transparent focus:ring-2 focus:outline-none"
             />
-            <p className="text-xs text-muted-foreground mt-1">At least 8 characters</p>
+            <p className="text-muted-foreground mt-1 text-xs">At least 8 characters</p>
           </div>
 
           {/* Confirm Password */}
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="confirmPassword" className="text-foreground mb-2 block text-sm font-medium">
               Confirm Password
             </label>
             <input
@@ -137,26 +136,26 @@ export default function RegisterPage() {
               value={formData.confirmPassword}
               onChange={handleChange}
               placeholder="••••••••"
-              className="w-full px-4 py-2 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-primary w-full rounded-lg border px-4 py-2 transition-all focus:border-transparent focus:ring-2 focus:outline-none"
             />
           </div>
 
           {/* Error Message */}
           {error && (
-            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm">
+            <div className="bg-destructive/10 border-destructive/20 text-destructive rounded-lg border p-3 text-sm">
               {error}
             </div>
           )}
 
           {/* Terms & Conditions */}
-          <label className="flex items-start gap-2 cursor-pointer">
+          <label className="flex cursor-pointer items-start gap-2">
             <input
               type="checkbox"
               checked={agreedToTerms}
-              onChange={(e) => setAgreedToTerms(e.target.checked)}
-              className="w-4 h-4 rounded border-border mt-1"
+              onChange={e => setAgreedToTerms(e.target.checked)}
+              className="border-border mt-1 h-4 w-4 rounded"
             />
-            <span className="text-sm text-muted-foreground">
+            <span className="text-muted-foreground text-sm">
               I agree to the{" "}
               <Link href="#" className="text-primary hover:underline">
                 Terms of Service
@@ -169,7 +168,7 @@ export default function RegisterPage() {
           </label>
 
           {/* Submit Button */}
-          <Button type="submit" className="w-full py-2 mt-6">
+          <Button type="submit" className="mt-6 w-full py-2">
             Create Account
           </Button>
         </form>
@@ -177,10 +176,10 @@ export default function RegisterPage() {
         {/* Divider */}
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-border"></div>
+            <div className="border-border w-full border-t"></div>
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-background text-muted-foreground">Or sign up with</span>
+            <span className="bg-background text-muted-foreground px-2">Or sign up with</span>
           </div>
         </div>
 
@@ -195,7 +194,7 @@ export default function RegisterPage() {
         </div>
 
         {/* Login Link */}
-        <p className="text-center text-sm text-muted-foreground mt-6">
+        <p className="text-muted-foreground mt-6 text-center text-sm">
           Already have an account?{" "}
           <Link href="/login" className="text-primary font-medium hover:underline">
             Sign in
@@ -203,5 +202,5 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
-  )
+  );
 }
