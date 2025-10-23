@@ -22,7 +22,7 @@ const config: runtime.GetPrismaClientConfig = {
       "value": "prisma-client"
     },
     "output": {
-      "value": "c:\\Users\\Topu\\Desktop\\furnit-16\\src\\generated\\prisma",
+      "value": "C:\\Users\\Topu\\Desktop\\furnit-16\\src\\generated\\prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -36,7 +36,7 @@ const config: runtime.GetPrismaClientConfig = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "c:\\Users\\Topu\\Desktop\\furnit-16\\prisma\\schema.prisma",
+    "sourceFilePath": "C:\\Users\\Topu\\Desktop\\furnit-16\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativePath": "../../../prisma",
@@ -46,7 +46,6 @@ const config: runtime.GetPrismaClientConfig = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
