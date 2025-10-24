@@ -1,37 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
 import { useSignInWithOauthMutation, useSignUpWithEmailMutation } from "@/auth/hooks/mutations";
-import { SupportedOAuthProvider } from "@/auth/o-auth-providers";
-import { zodResolver } from "@hookform/resolvers/zod";
+import type { SupportedOAuthProvider } from "@/auth/o-auth-providers";
 import { Eye, EyeClosed, Lock, Mail, PenLine, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { email, object, string, type infer as ZodInfer } from "zod/v4";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-
-const formSchema = object({
-  name: string("Name is required")
-    .min(2, "Name must be at least 2 characters long")
-    .max(50, "Name must be at most 50 characters long"),
-  email: email("Email is required"),
-  password: string("Password is required")
-    .min(8, "Password must be at least 8 characters long")
-    .max(50, "Password must be at most 50 characters long"),
-  confirmPassword: string("Confirm password is required")
-    .min(8, "Confirm password must be at least 8 characters long")
-    .max(50, "Confirm password must be at most 50 characters long"),
-}).refine(data => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"],
-});
-
-type FormType = ZodInfer<typeof formSchema>;
+import { Spinner } from "@/components/ui/spinner";
+import { SignUpFormSchema } from "../_authSchema/auth-schema";
 
 export default function SignUp() {
   const router = useRouter();
@@ -40,33 +22,37 @@ export default function SignUp() {
   const signUpWithEmailMutation = useSignUpWithEmailMutation();
   const signInWithOauthMutation = useSignInWithOauthMutation();
 
-  const form = useForm<FormType>({
-    resolver: zodResolver(formSchema),
+  const form = useForm({
     defaultValues: {
       name: "",
       email: "",
       password: "",
       confirmPassword: "",
     },
-  });
+    validators: {
+      onSubmit: SignUpFormSchema,
+      onChange: SignUpFormSchema,
+    },
+    onSubmit: async ({ value }) => {
+      form.reset();
 
-  function onSubmit(values: FormType) {
-    signUpWithEmailMutation.mutate(
-      {
-        name: values.name,
-        email: values.email,
-        password: values.password,
-      },
-      {
-        onError(context) {
-          toast.error(context.message ?? "An error occurred");
+      signUpWithEmailMutation.mutate(
+        {
+          name: value.name,
+          email: value.email,
+          password: value.password,
         },
-        onSuccess() {
-          router.push("/");
-        },
-      }
-    );
-  }
+        {
+          onError(context) {
+            toast.error(context.message ?? "An error occurred");
+          },
+          onSuccess() {
+            router.push("/");
+          },
+        }
+      );
+    },
+  });
 
   function signInWithOauth(provider: SupportedOAuthProvider) {
     signInWithOauthMutation.mutate(
@@ -89,53 +75,86 @@ export default function SignUp() {
           <CardDescription>Enter your details below to create your account</CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
+          <form
+            id="sign_up_with_email_form"
+            onSubmit={e => {
+              e.preventDefault();
+              void form.handleSubmit();
+            }}
+            className="space-y-8"
+          >
+            <FieldGroup>
+              <form.Field name="name">
+                {field => {
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name}>Name</FieldLabel>
                       <InputGroup>
-                        <InputGroupInput type="text" placeholder="jhon doe" {...field} />
+                        <InputGroupInput
+                          id={field.name}
+                          name={field.name}
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={e => field.handleChange(e.target.value)}
+                          aria-invalid={isInvalid}
+                          type="text"
+                          placeholder="jhon doe"
+                        />
                         <InputGroupAddon>
                           <PenLine />
                         </InputGroupAddon>
                       </InputGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
+                      <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="email">
+                {field => {
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name}>Email</FieldLabel>
                       <InputGroup>
-                        <InputGroupInput type="email" placeholder="shadcn@example.com" {...field} />
+                        <InputGroupInput
+                          id={field.name}
+                          name={field.name}
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={e => field.handleChange(e.target.value)}
+                          aria-invalid={isInvalid}
+                          type="email"
+                          placeholder="shadcn@example.com"
+                        />
                         <InputGroupAddon>
                           <Mail />
                         </InputGroupAddon>
                       </InputGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
+                      <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="password">
+                {field => {
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
                       <InputGroup>
-                        <InputGroupInput type={passwordHidden ? "password" : "text"} {...field} />
+                        <InputGroupInput
+                          id={field.name}
+                          name={field.name}
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={e => field.handleChange(e.target.value)}
+                          aria-invalid={isInvalid}
+                          type={passwordHidden ? "password" : "text"}
+                        />
                         <InputGroupAddon>
                           <Lock />
                         </InputGroupAddon>
@@ -151,20 +170,28 @@ export default function SignUp() {
                           </InputGroupButton>
                         </InputGroupAddon>
                       </InputGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirm Password</FormLabel>
-                    <FormControl>
+                      <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="confirmPassword">
+                {field => {
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name}>Confirm password</FieldLabel>
                       <InputGroup>
-                        <InputGroupInput type={confirmPasswordHidden ? "password" : "text"} {...field} />
+                        <InputGroupInput
+                          id={field.name}
+                          name={field.name}
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={e => field.handleChange(e.target.value)}
+                          aria-invalid={isInvalid}
+                          type={confirmPasswordHidden ? "password" : "text"}
+                        />
                         <InputGroupAddon>
                           <ShieldCheck />
                         </InputGroupAddon>
@@ -180,26 +207,22 @@ export default function SignUp() {
                           </InputGroupButton>
                         </InputGroupAddon>
                       </InputGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="w-full space-y-3">
-                <Button className="w-full" type="submit">
-                  Sign Up
-                </Button>
-                <Button
-                  onClick={() => signInWithOauth("github")}
-                  className="w-full"
-                  type="button"
-                  variant="outline"
-                >
-                  Continue with Github
-                </Button>
-              </div>
-            </form>
-          </Form>
+                      <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                    </Field>
+                  );
+                }}
+              </form.Field>
+            </FieldGroup>
+
+            <div className="w-full space-y-3">
+              <Button className="w-full" type="submit">
+                {signUpWithEmailMutation.isPending ? <Spinner /> : "Sign Up"}
+              </Button>
+              <Button onClick={() => signInWithOauth("github")} className="w-full" type="button" variant="outline">
+                Continue with Github
+              </Button>
+            </div>
+          </form>
         </CardContent>
         <CardFooter>
           <p className="w-full text-center text-sm text-gray-600">
