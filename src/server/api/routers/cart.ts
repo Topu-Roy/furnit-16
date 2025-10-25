@@ -1,6 +1,5 @@
 import { addToCartInputSchema, getOrDeleteCartItemInputSchema } from "@/server/api/schema/cart";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { TRPCError } from "@trpc/server";
 
 export const cartRouter = createTRPCRouter({
   addToCart: protectedProcedure.input(addToCartInputSchema).mutation(async ({ ctx, input }) => {
@@ -64,8 +63,13 @@ export const cartRouter = createTRPCRouter({
       },
       select: {
         id: true,
-        productId: true,
         createdAt: true,
+        Product: {
+          select: {
+            id: true,
+            price: true,
+          },
+        },
       },
       orderBy: {
         createdAt: "desc",

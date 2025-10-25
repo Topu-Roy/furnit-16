@@ -10,6 +10,8 @@ import { Spinner } from "@/components/ui/spinner";
 export function ProductCardButton({ productId }: { productId: string }) {
   const { mutate, isPending } = api.cart.addToCart.useMutation();
   const { data: cartItems } = api.cart.getAllCartItems.useQuery();
+  const utils = api.useUtils();
+
   const isInCart = useMemo(() => {
     return cartItems?.some(item => item.productId === productId) ?? false;
   }, [cartItems, productId]);
@@ -21,9 +23,7 @@ export function ProductCardButton({ productId }: { productId: string }) {
     }
 
     mutate(
-      {
-        productId,
-      },
+      { productId },
       {
         onError(error) {
           toast.error(error.message ?? "Something went wrong.");
@@ -33,8 +33,8 @@ export function ProductCardButton({ productId }: { productId: string }) {
             toast.info(`${data.cartItem.Product.title} is already in the cart.`);
           } else if (data.status === "item_added") {
             toast.success(`${data.cartItem.Product.title} is added to you cart.`);
-            void api.useUtils().cart.getAllCartItems.invalidate();
-            void api.useUtils().cart.getAllCartItems.refetch();
+            void utils.cart.getAllCartItems.invalidate();
+            void utils.cart.getAllCartItems.refetch();
           }
         },
       }

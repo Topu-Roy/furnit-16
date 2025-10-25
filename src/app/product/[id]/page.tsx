@@ -2,13 +2,14 @@ import { Suspense } from "react";
 import { ProductCard } from "@/app/shop/_components/product-card";
 import type { Category } from "@/generated/prisma/enums";
 import { api } from "@/trpc/server";
-import { Heart, RotateCcw, Shield, Truck } from "lucide-react";
+import { RotateCcw, Shield, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ActionButtons } from "./_components/action-buttons";
 import { ReviewCard } from "./_components/review-card";
 
 export default async function ProductPage({ params }: PageProps<"/product/[id]">) {
@@ -101,15 +102,7 @@ async function AsyncProductPage({ productId }: { productId: string }) {
 
               {/* ---- Quantity & CTA ---- */}
               <div className="mb-8 flex gap-4">
-                <Button size="lg" className="flex-1">
-                  Buy now
-                </Button>
-                <Button size="lg" variant={"outline"}>
-                  Add to Cart
-                </Button>
-                <Button variant="outline" size="lg">
-                  <Heart className="h-5 w-5" />
-                </Button>
+                <ActionButtons productId={productId} />
               </div>
 
               {/* ---- Info cards ---- */}
