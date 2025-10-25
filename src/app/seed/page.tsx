@@ -1,6 +1,11 @@
 import { SeedDB } from "@/seed";
+import { db } from "@/server/db";
 
 export default async function Seed() {
+  const firstProduct = await db.product.findFirst();
+
+  if (firstProduct) return null;
+
   const res = await SeedDB();
 
   return (

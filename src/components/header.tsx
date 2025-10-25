@@ -4,12 +4,11 @@ import { useState } from "react";
 import { Menu, Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "./auth-context";
 import { ProfileDropdown } from "./profile-dropdown";
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isLoggedIn } = useAuth();
+  const isLoggedIn = true;
 
   return (
     <header className="bg-background border-border sticky top-0 z-50 border-b">

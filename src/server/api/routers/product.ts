@@ -1,4 +1,4 @@
-import { Category, Color } from "@/generated/prisma/enums";
+import { Category, type Color } from "@/generated/prisma/enums";
 import {
   createProductInputSchema,
   createProductVariantInputSchema,
@@ -49,9 +49,9 @@ export const productRouter = createTRPCRouter({
   getPaginatedProducts: publicProcedure.input(getPaginatedProductsInputSchema).query(async ({ ctx, input }) => {
     // TODO:
     const products = await ctx.db.product.findMany({
-      where: {
-        isLive: true,
-      },
+      // where: {
+      //   isLive: true,
+      // },
       skip: (input.currentPage - 1) * input.perPage,
       take: input.perPage,
       select: {
@@ -80,6 +80,11 @@ export const productRouter = createTRPCRouter({
                 type: true,
               },
             },
+          },
+        },
+        reviews: {
+          select: {
+            rating: true,
           },
         },
       },
@@ -131,6 +136,19 @@ export const productRouter = createTRPCRouter({
               reviews: true,
             },
           },
+          reviews: {
+            select: {
+              id: true,
+              comment: true,
+              rating: true,
+              createdAt: true,
+              User: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
         },
       });
 
@@ -176,7 +194,7 @@ export const productRouter = createTRPCRouter({
   getProductsByCategory: publicProcedure
     .input(object({ category: enum_(Category) }))
     .query(async ({ ctx, input }) => {
-      const product = await ctx.db.product.findFirstOrThrow({
+      const products = await ctx.db.product.findMany({
         where: {
           category: input.category,
         },
@@ -211,9 +229,13 @@ export const productRouter = createTRPCRouter({
             },
           },
         },
+        take: 4,
+        orderBy: {
+          rating: "desc",
+        },
       });
 
-      return product;
+      return products;
     }),
 
   createProduct: adminProcedure.input(createProductInputSchema).mutation(async ({ ctx, input }) => {

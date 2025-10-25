@@ -1,42 +1,39 @@
-"use client";
-
-import { use, useState } from "react";
+import { Suspense } from "react";
+import { ProductCard } from "@/app/shop/_components/product-card";
+import type { Category } from "@/generated/prisma/enums";
+import { api } from "@/trpc/server";
 import { Heart, RotateCcw, Shield, Truck } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { dummyProducts } from "@/lib/dummy-data";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ReviewCard } from "./_components/review-card";
 
-export default function ProductPage({ params }: PageProps<"/product/[id]">) {
-  const productId = use(params).id;
-  const product = dummyProducts.find(p => p.id === productId);
-  const [selectedVariant, setSelectedVariant] = useState(product?.variants[0]);
-  const [quantity, setQuantity] = useState(1);
-  const [isFavorite, setIsFavorite] = useState(false);
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+export default async function ProductPage({ params }: PageProps<"/product/[id]">) {
+  const { id } = await params;
 
-  if (!product) {
-    return (
-      <div className="flex min-h-screen flex-col">
-        <Header />
-        <div className="flex flex-1 items-center justify-center">
-          <p className="text-muted-foreground">Product not found</p>
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen flex-col">
+          <Header />
+          <main className="mx-auto max-w-7xl flex-1 px-4 pt-14 pb-8">
+            <Skeleton className="h-[600px] w-full" />
+          </main>
+          <Footer />
         </div>
-        <Footer />
-      </div>
-    );
-  }
+      }
+    >
+      <AsyncProductPage productId={id} />
+    </Suspense>
+  );
+}
 
-  const avgRating =
-    product.reviews.length > 0
-      ? (product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length).toFixed(1)
-      : 0;
-
-  const relatedProducts = dummyProducts
-    .filter(p => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
+async function AsyncProductPage({ productId }: { productId: string }) {
+  const product = await api.product.getProductById({ productId });
+  const avgRating = product._count.reviews > 0 ? (product.rating ?? 0).toFixed(1) : "0";
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -44,7 +41,7 @@ export default function ProductPage({ params }: PageProps<"/product/[id]">) {
 
       <div className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
+          {/* ---------- Breadcrumb ---------- */}
           <div className="text-muted-foreground mb-8 flex items-center gap-2 text-sm">
             <Link href="/" className="hover:text-foreground">
               Home
@@ -54,109 +51,68 @@ export default function ProductPage({ params }: PageProps<"/product/[id]">) {
               Shop
             </Link>
             <span>/</span>
-            <span className="text-foreground">{product.name}</span>
+            <span className="text-foreground">{product.title}</span>
           </div>
 
+          {/* ---------- Two-column layout ---------- */}
           <div className="mb-16 grid grid-cols-1 gap-12 lg:grid-cols-2">
-            {/* Image Gallery */}
+            {/* ---- Image gallery ---- */}
             <div>
               <div className="bg-muted mb-4 flex aspect-square items-center justify-center overflow-hidden rounded-lg">
-                <img
-                  src={product.imageUrls?.[selectedImageIndex] || product.defaultImageUrl}
-                  alt={product.name}
+                <Image
+                  height={720}
+                  width={1024}
+                  src={product.variants[0]?.images[0]?.imageUrl ?? "/placeholder.svg"}
+                  alt={product.title}
                   className="h-full w-full object-cover"
                 />
               </div>
-              {product.imageUrls && product.imageUrls.length > 1 && (
-                <div className="flex gap-2">
-                  {product.imageUrls.map((url, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setSelectedImageIndex(idx)}
-                      className={`h-20 w-20 overflow-hidden rounded-lg border-2 transition-colors ${
-                        selectedImageIndex === idx ? "border-primary" : "border-border"
-                      }`}
-                    >
-                      <img
-                        src={url || "/placeholder.svg"}
-                        alt={`View ${idx + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
-            {/* Product Info */}
+            {/* ---- Product info ---- */}
             <div>
               <div className="mb-6">
-                <h1 className="text-foreground mb-4 text-3xl font-bold md:text-4xl">{product.name}</h1>
+                <h1 className="text-foreground mb-4 text-3xl font-bold md:text-4xl">{product.title}</h1>
                 <div className="mb-4 flex items-center gap-4">
                   <span className="text-primary text-3xl font-bold">${product.price}</span>
-                  {product.reviews.length > 0 && (
+                  {product._count.reviews > 0 && (
                     <div className="flex items-center gap-2">
                       <span className="text-lg">★ {avgRating}</span>
-                      <span className="text-muted-foreground text-sm">({product.reviews.length} reviews)</span>
+                      <span className="text-muted-foreground text-sm">({product._count.reviews} reviews)</span>
                     </div>
                   )}
                 </div>
                 <p className="text-muted-foreground">{product.description}</p>
               </div>
 
-              {/* Variants */}
+              {/* ---- Variants ---- */}
               {product.variants.length > 0 && (
                 <div className="mb-6">
                   <h3 className="text-foreground mb-3 font-semibold">Color</h3>
                   <div className="flex gap-3">
-                    {product.variants.map(variant => (
-                      <button
-                        key={variant.id}
-                        onClick={() => setSelectedVariant(variant)}
-                        className={`rounded-lg border-2 px-4 py-2 transition-colors ${
-                          selectedVariant?.id === variant.id
-                            ? "border-primary bg-primary/10"
-                            : "border-border hover:border-primary"
-                        }`}
-                      >
-                        {variant.name}
-                      </button>
+                    {product.variants.map(v => (
+                      <Button key={v.id} variant="outline" size="sm" className="rounded-lg px-4 py-2">
+                        {v.color}
+                      </Button>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Quantity */}
-              <div className="mb-6">
-                <h3 className="text-foreground mb-3 font-semibold">Quantity</h3>
-                <div className="flex items-center gap-4">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="border-border hover:bg-muted rounded-lg border px-4 py-2 transition-colors"
-                  >
-                    −
-                  </button>
-                  <span className="w-8 text-center text-lg font-semibold">{quantity}</span>
-                  <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="border-border hover:bg-muted rounded-lg border px-4 py-2 transition-colors"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {/* Actions */}
+              {/* ---- Quantity & CTA ---- */}
               <div className="mb-8 flex gap-4">
                 <Button size="lg" className="flex-1">
+                  Buy now
+                </Button>
+                <Button size="lg" variant={"outline"}>
                   Add to Cart
                 </Button>
-                <Button variant="outline" size="lg" onClick={() => setIsFavorite(!isFavorite)}>
-                  <Heart className={`h-5 w-5 ${isFavorite ? "fill-accent text-accent" : ""}`} />
+                <Button variant="outline" size="lg">
+                  <Heart className="h-5 w-5" />
                 </Button>
               </div>
 
-              {/* Info Cards */}
+              {/* ---- Info cards ---- */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="bg-muted flex gap-3 rounded-lg p-4">
                   <Truck className="text-primary mt-0.5 h-5 w-5 flex-shrink-0" />
@@ -168,7 +124,7 @@ export default function ProductPage({ params }: PageProps<"/product/[id]">) {
                 <div className="bg-muted flex gap-3 rounded-lg p-4">
                   <Shield className="text-primary mt-0.5 h-5 w-5 flex-shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold">{product.warranty.duration} Month Warranty</p>
+                    <p className="text-sm font-semibold">Warranty</p>
                     <p className="text-muted-foreground text-xs">Full coverage</p>
                   </div>
                 </div>
@@ -183,83 +139,48 @@ export default function ProductPage({ params }: PageProps<"/product/[id]">) {
             </div>
           </div>
 
-          {/* Product Details */}
-          <div className="border-border mb-16 grid grid-cols-1 gap-8 border-b pb-16 lg:grid-cols-3">
-            <div>
-              <h3 className="text-foreground mb-3 font-semibold">Specifications</h3>
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">SKU</dt>
-                  <dd className="font-medium">{product.sku}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Weight</dt>
-                  <dd className="font-medium">{product.weight} kg</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Dimensions</dt>
-                  <dd className="font-medium">
-                    {product.dimensions.length}×{product.dimensions.width}×{product.dimensions.height} cm
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div>
-              <h3 className="text-foreground mb-3 font-semibold">Warranty</h3>
-              <p className="text-muted-foreground text-sm">{product.warranty.terms}</p>
-            </div>
-
-            <div>
-              <h3 className="text-foreground mb-3 font-semibold">Tags</h3>
-              <div className="flex flex-wrap gap-2">
-                {product.tags.map(tag => (
-                  <span key={tag} className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-sm">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Reviews */}
+          {/* ---------- Reviews ---------- */}
           <div className="mb-16">
-            <h2 className="text-foreground mb-8 text-2xl font-bold">Customer Reviews</h2>
-            {product.reviews.length > 0 ? (
-              <div className="space-y-6">
-                {product.reviews.map((review, idx) => (
-                  <div key={idx} className="border-border border-b pb-6 last:border-b-0">
-                    <div className="mb-2 flex items-start justify-between">
-                      <div>
-                        <p className="text-foreground font-semibold">{review.reviewerName ?? "Anonymous"}</p>
-                        <p className="text-muted-foreground text-sm">{review.date}</p>
-                      </div>
-                      <span className="text-lg">★ {review.rating}</span>
-                    </div>
-                    <p className="text-muted-foreground">{review.comment}</p>
-                  </div>
+            <h2 className="text-foreground mb-4 text-2xl font-bold">Customer Reviews</h2>
+
+            {product._count.reviews > 0 ? (
+              <>
+                <p className="text-muted-foreground pb-4 text-sm font-semibold">
+                  {product._count.reviews} {product._count.reviews > 1 ? "reviews" : "review"}
+                </p>
+
+                {product.reviews.map(review => (
+                  <ReviewCard key={review.id} review={review} />
                 ))}
-              </div>
+              </>
             ) : (
               <p className="text-muted-foreground">No reviews yet. Be the first to review this product!</p>
             )}
           </div>
 
-          {/* Related Products */}
-          {relatedProducts.length > 0 && (
-            <div>
-              <h2 className="text-foreground mb-8 text-2xl font-bold">Related Products</h2>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {relatedProducts.map(p => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </div>
-            </div>
-          )}
+          {/* ---------- Related products ---------- */}
+          <h2 className="text-foreground mb-4 text-2xl font-bold">Related products</h2>
+          <Suspense fallback={"Loading..."}>
+            <AsyncRelatedProducts category={product.category} />
+          </Suspense>
         </div>
       </div>
 
       <Footer />
+    </div>
+  );
+}
+
+async function AsyncRelatedProducts({ category }: { category: Category }) {
+  const relatedProducts = await api.product.getProductsByCategory({
+    category,
+  });
+
+  return (
+    <div className="grid grid-cols-4 gap-4">
+      {relatedProducts.map(product => (
+        <ProductCard key={product.id} product={product} />
+      ))}
     </div>
   );
 }

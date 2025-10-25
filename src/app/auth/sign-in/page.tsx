@@ -148,7 +148,7 @@ export default function SignIn() {
             </FieldGroup>
 
             <div className="w-full space-y-3">
-              <Button className="w-full" disabled={signInWithEmailMutation.isPending}>
+              <Button type="button" className="w-full" disabled={signInWithEmailMutation.isPending}>
                 {signInWithEmailMutation.isPending ? <Spinner /> : "Sign in"}
               </Button>
               <Button

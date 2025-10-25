@@ -1,8 +1,8 @@
 import type { Category, Color, ImageType } from "@/generated/prisma/enums";
 
-const DEFAULT_IMAGE_URL = "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=800&h=600&fit=crop";
-const SECONDARY_IMAGE_URL = "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop";
-const userId = "";
+const DEFAULT_IMAGE_URL = "";
+const SECONDARY_IMAGE_URL = "";
+const userId = "8shCz2qrK9EKPVN8IbUTx5y4rpCq4ZZ8";
 
 // Type definitions matching Prisma schema
 export interface SeedImage {
