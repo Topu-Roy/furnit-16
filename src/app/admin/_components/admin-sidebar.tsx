@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminSidebarFooter } from "@/app/admin/_components/sidebar/admin-sidebar-footer";
+import { AdminSidebarFooter } from "@/app/admin/_components/admin-sidebar-footer";
 import { GalleryVerticalEnd, NotebookTabs, ShoppingBasket } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

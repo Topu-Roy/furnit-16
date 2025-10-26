@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { UserDataTable } from "@/app/admin/_components/data-table";
+import { UserDataTable } from "@/app/admin/user/_components/data-table";
 import { auth, getServerAuthSession } from "@/auth/auth";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";

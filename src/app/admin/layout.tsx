@@ -1,5 +1,5 @@
-import { AdminSidebar } from "@/app/admin/_components/sidebar/admin-sidebar";
-import { AdminSidebarHeader } from "@/app/admin/_components/sidebar/admin-sidebar-header";
+import { AdminSidebar } from "@/app/admin/_components/admin-sidebar";
+import { AdminSidebarHeader } from "@/app/admin/_components/admin-sidebar-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {

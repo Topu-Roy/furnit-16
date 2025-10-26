@@ -12,8 +12,8 @@ import {
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { CreateUser } from "@/app/admin/_components/create-user";
-import { UserDataTableActions } from "@/app/admin/_components/user-data-table-actions";
+import { CreateUser } from "@/app/admin/user/_components/create-user";
+import { UserDataTableActions } from "@/app/admin/user/_components/user-data-table-actions";
 import { api } from "@/trpc/react";
 import { type UserWithRole } from "better-auth/plugins/admin";
 import {

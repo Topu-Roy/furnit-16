@@ -6,6 +6,7 @@ import { Bell, ChevronLeft, CircleUser, CreditCard, House, LogOut, Sparkles } fr
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { StopImpersonatingButton } from "@/components/StopImpersonatingButton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
-import StopImpersonatingButton from "@/components/StopImpersonatingButton";
 
 function getPageName(pathname: string): string | null {
   const customPageNames: Record<string, string> = {

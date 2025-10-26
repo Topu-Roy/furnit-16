@@ -121,21 +121,9 @@ export const cartRouter = createTRPCRouter({
   }),
 
   getCartItemCount: protectedProcedure.query(async ({ ctx }) => {
-    const data = await ctx.db.user.findUniqueOrThrow({
-      where: {
-        id: ctx.user.id,
-      },
-      select: {
-        id: true,
-        _count: {
-          select: {
-            cartItems: true,
-          },
-        },
-      },
-    });
+    const count = await ctx.db.cartItem.count({ where: { userId: ctx.user.id } });
 
-    return data;
+    return count;
   }),
 
   getCartItem: protectedProcedure.input(getOrDeleteCartItemInputSchema).query(async ({ ctx, input }) => {

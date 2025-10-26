@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionButton } from "@/app/admin/_components/action-button";
+import { ActionButton } from "@/app/admin/user/_components/action-button";
 import { authClient } from "@/auth/auth-client";
 import { MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";

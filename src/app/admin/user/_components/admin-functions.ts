@@ -84,7 +84,7 @@ export const adminFunctions = {
   }: {
     userId: string;
     router: AppRouterInstance;
-    refetch: (queryParams?: { query?: SessionQueryParams | undefined } | undefined) => void;
+    refetch: (queryParams?: { query?: SessionQueryParams | undefined }) => void;
   }) => {
     await authClient.admin.impersonateUser(
       {
