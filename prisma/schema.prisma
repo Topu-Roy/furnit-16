@@ -55,6 +55,7 @@ model Image {
 
 model Variant {
   id        String   @id @default(uuid())
+  name      String
   productId String
   quantity  Int
   color     Color

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Star, Upload, X } from "lucide-react";
+import { Uploader } from "@/app/demo/uploader";
+import { Star, Upload } from "lucide-react";
 import Image from "next/image";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
-import { Uploader } from "./uploader";
 
 type UploadedImage = {
   id: string;
@@ -309,7 +309,7 @@ export default function ImageUploadComponent({ variantId }: { variantId: string 
 
         {/* Empty state message for secondary */}
         {secondaryImages.length === 0 && (
-          <div className="py-8 text-center">
+          <div className="py-4 text-center">
             <p className="text-sm text-slate-500">
               No secondary images uploaded yet. Add images to enhance your primary image.
             </p>

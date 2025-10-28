@@ -90,6 +90,7 @@ export type ImageScalarFieldEnum = (typeof ImageScalarFieldEnum)[keyof typeof Im
 
 export const VariantScalarFieldEnum = {
   id: 'id',
+  name: 'name',
   productId: 'productId',
   quantity: 'quantity',
   color: 'color',

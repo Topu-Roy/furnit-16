@@ -35,6 +35,7 @@ export type VariantSumAggregateOutputType = {
 
 export type VariantMinAggregateOutputType = {
   id: string | null
+  name: string | null
   productId: string | null
   quantity: number | null
   color: $Enums.Color | null
@@ -44,6 +45,7 @@ export type VariantMinAggregateOutputType = {
 
 export type VariantMaxAggregateOutputType = {
   id: string | null
+  name: string | null
   productId: string | null
   quantity: number | null
   color: $Enums.Color | null
@@ -53,6 +55,7 @@ export type VariantMaxAggregateOutputType = {
 
 export type VariantCountAggregateOutputType = {
   id: number
+  name: number
   productId: number
   quantity: number
   color: number
@@ -72,6 +75,7 @@ export type VariantSumAggregateInputType = {
 
 export type VariantMinAggregateInputType = {
   id?: true
+  name?: true
   productId?: true
   quantity?: true
   color?: true
@@ -81,6 +85,7 @@ export type VariantMinAggregateInputType = {
 
 export type VariantMaxAggregateInputType = {
   id?: true
+  name?: true
   productId?: true
   quantity?: true
   color?: true
@@ -90,6 +95,7 @@ export type VariantMaxAggregateInputType = {
 
 export type VariantCountAggregateInputType = {
   id?: true
+  name?: true
   productId?: true
   quantity?: true
   color?: true
@@ -186,6 +192,7 @@ export type VariantGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type VariantGroupByOutputType = {
   id: string
+  name: string
   productId: string
   quantity: number
   color: $Enums.Color
@@ -218,6 +225,7 @@ export type VariantWhereInput = {
   OR?: Prisma.VariantWhereInput[]
   NOT?: Prisma.VariantWhereInput | Prisma.VariantWhereInput[]
   id?: Prisma.StringFilter<"Variant"> | string
+  name?: Prisma.StringFilter<"Variant"> | string
   productId?: Prisma.StringFilter<"Variant"> | string
   quantity?: Prisma.IntFilter<"Variant"> | number
   color?: Prisma.EnumColorFilter<"Variant"> | $Enums.Color
@@ -229,6 +237,7 @@ export type VariantWhereInput = {
 
 export type VariantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   color?: Prisma.SortOrder
@@ -243,6 +252,7 @@ export type VariantWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.VariantWhereInput | Prisma.VariantWhereInput[]
   OR?: Prisma.VariantWhereInput[]
   NOT?: Prisma.VariantWhereInput | Prisma.VariantWhereInput[]
+  name?: Prisma.StringFilter<"Variant"> | string
   productId?: Prisma.StringFilter<"Variant"> | string
   quantity?: Prisma.IntFilter<"Variant"> | number
   color?: Prisma.EnumColorFilter<"Variant"> | $Enums.Color
@@ -254,6 +264,7 @@ export type VariantWhereUniqueInput = Prisma.AtLeast<{
 
 export type VariantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   color?: Prisma.SortOrder
@@ -271,6 +282,7 @@ export type VariantScalarWhereWithAggregatesInput = {
   OR?: Prisma.VariantScalarWhereWithAggregatesInput[]
   NOT?: Prisma.VariantScalarWhereWithAggregatesInput | Prisma.VariantScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Variant"> | string
+  name?: Prisma.StringWithAggregatesFilter<"Variant"> | string
   productId?: Prisma.StringWithAggregatesFilter<"Variant"> | string
   quantity?: Prisma.IntWithAggregatesFilter<"Variant"> | number
   color?: Prisma.EnumColorWithAggregatesFilter<"Variant"> | $Enums.Color
@@ -280,6 +292,7 @@ export type VariantScalarWhereWithAggregatesInput = {
 
 export type VariantCreateInput = {
   id?: string
+  name: string
   quantity: number
   color: $Enums.Color
   createdAt?: Date | string
@@ -290,6 +303,7 @@ export type VariantCreateInput = {
 
 export type VariantUncheckedCreateInput = {
   id?: string
+  name: string
   productId: string
   quantity: number
   color: $Enums.Color
@@ -300,6 +314,7 @@ export type VariantUncheckedCreateInput = {
 
 export type VariantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -310,6 +325,7 @@ export type VariantUpdateInput = {
 
 export type VariantUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
@@ -320,6 +336,7 @@ export type VariantUncheckedUpdateInput = {
 
 export type VariantCreateManyInput = {
   id?: string
+  name: string
   productId: string
   quantity: number
   color: $Enums.Color
@@ -329,6 +346,7 @@ export type VariantCreateManyInput = {
 
 export type VariantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -337,6 +355,7 @@ export type VariantUpdateManyMutationInput = {
 
 export type VariantUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
@@ -351,6 +370,7 @@ export type VariantScalarRelationFilter = {
 
 export type VariantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   color?: Prisma.SortOrder
@@ -364,6 +384,7 @@ export type VariantAvgOrderByAggregateInput = {
 
 export type VariantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   color?: Prisma.SortOrder
@@ -373,6 +394,7 @@ export type VariantMaxOrderByAggregateInput = {
 
 export type VariantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   color?: Prisma.SortOrder
@@ -464,6 +486,7 @@ export type VariantUncheckedUpdateManyWithoutProductNestedInput = {
 
 export type VariantCreateWithoutImagesInput = {
   id?: string
+  name: string
   quantity: number
   color: $Enums.Color
   createdAt?: Date | string
@@ -473,6 +496,7 @@ export type VariantCreateWithoutImagesInput = {
 
 export type VariantUncheckedCreateWithoutImagesInput = {
   id?: string
+  name: string
   productId: string
   quantity: number
   color: $Enums.Color
@@ -498,6 +522,7 @@ export type VariantUpdateToOneWithWhereWithoutImagesInput = {
 
 export type VariantUpdateWithoutImagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -507,6 +532,7 @@ export type VariantUpdateWithoutImagesInput = {
 
 export type VariantUncheckedUpdateWithoutImagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
@@ -516,6 +542,7 @@ export type VariantUncheckedUpdateWithoutImagesInput = {
 
 export type VariantCreateWithoutProductInput = {
   id?: string
+  name: string
   quantity: number
   color: $Enums.Color
   createdAt?: Date | string
@@ -525,6 +552,7 @@ export type VariantCreateWithoutProductInput = {
 
 export type VariantUncheckedCreateWithoutProductInput = {
   id?: string
+  name: string
   quantity: number
   color: $Enums.Color
   createdAt?: Date | string
@@ -563,6 +591,7 @@ export type VariantScalarWhereInput = {
   OR?: Prisma.VariantScalarWhereInput[]
   NOT?: Prisma.VariantScalarWhereInput | Prisma.VariantScalarWhereInput[]
   id?: Prisma.StringFilter<"Variant"> | string
+  name?: Prisma.StringFilter<"Variant"> | string
   productId?: Prisma.StringFilter<"Variant"> | string
   quantity?: Prisma.IntFilter<"Variant"> | number
   color?: Prisma.EnumColorFilter<"Variant"> | $Enums.Color
@@ -572,6 +601,7 @@ export type VariantScalarWhereInput = {
 
 export type VariantCreateManyProductInput = {
   id?: string
+  name: string
   quantity: number
   color: $Enums.Color
   createdAt?: Date | string
@@ -580,6 +610,7 @@ export type VariantCreateManyProductInput = {
 
 export type VariantUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -589,6 +620,7 @@ export type VariantUpdateWithoutProductInput = {
 
 export type VariantUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -598,6 +630,7 @@ export type VariantUncheckedUpdateWithoutProductInput = {
 
 export type VariantUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   color?: Prisma.EnumColorFieldUpdateOperationsInput | $Enums.Color
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -637,6 +670,7 @@ export type VariantCountOutputTypeCountImagesArgs<ExtArgs extends runtime.Types.
 
 export type VariantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  name?: boolean
   productId?: boolean
   quantity?: boolean
   color?: boolean
@@ -649,6 +683,7 @@ export type VariantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 
 export type VariantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  name?: boolean
   productId?: boolean
   quantity?: boolean
   color?: boolean
@@ -659,6 +694,7 @@ export type VariantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type VariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  name?: boolean
   productId?: boolean
   quantity?: boolean
   color?: boolean
@@ -669,6 +705,7 @@ export type VariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type VariantSelectScalar = {
   id?: boolean
+  name?: boolean
   productId?: boolean
   quantity?: boolean
   color?: boolean
@@ -676,7 +713,7 @@ export type VariantSelectScalar = {
   updatedAt?: boolean
 }
 
-export type VariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "quantity" | "color" | "createdAt" | "updatedAt", ExtArgs["result"]["variant"]>
+export type VariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "productId" | "quantity" | "color" | "createdAt" | "updatedAt", ExtArgs["result"]["variant"]>
 export type VariantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   images?: boolean | Prisma.Variant$imagesArgs<ExtArgs>
   Product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -697,6 +734,7 @@ export type $VariantPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    name: string
     productId: string
     quantity: number
     color: $Enums.Color
@@ -1128,6 +1166,7 @@ export interface Prisma__VariantClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface VariantFieldRefs {
   readonly id: Prisma.FieldRef<"Variant", 'String'>
+  readonly name: Prisma.FieldRef<"Variant", 'String'>
   readonly productId: Prisma.FieldRef<"Variant", 'String'>
   readonly quantity: Prisma.FieldRef<"Variant", 'Int'>
   readonly color: Prisma.FieldRef<"Variant", 'Color'>
