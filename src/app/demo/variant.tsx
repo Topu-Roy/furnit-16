@@ -132,7 +132,7 @@ function CreateVariant({ variantId }: { variantId: string }) {
             }}
           </form.Field>
 
-          <ImageUploadComponent />
+          <ImageUploadComponent variantId={variantId} />
         </FieldGroup>
 
         <div className="flex w-full items-center justify-between gap-4">

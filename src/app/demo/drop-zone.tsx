@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Star, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { useDropzone } from "react-dropzone";
+import { Button } from "@/components/ui/button";
+import { Uploader } from "./uploader";
 
 type UploadedImage = {
   id: string;
@@ -11,9 +13,11 @@ type UploadedImage = {
   preview: string;
 };
 
-export default function ImageUploadComponent() {
+export default function ImageUploadComponent({ variantId }: { variantId: string }) {
   const [primaryImage, setPrimaryImage] = useState<UploadedImage | null>(null);
   const [secondaryImages, setSecondaryImages] = useState<UploadedImage[]>([]);
+  const [uploadPrimary, setUploadPrimary] = useState(false);
+  const [uploadSecondary, setUploadSecondary] = useState(false);
 
   const {
     getRootProps: getPrimaryRootProps,
@@ -56,7 +60,7 @@ export default function ImageUploadComponent() {
     reader.onload = e => {
       const preview = e.target?.result as string;
       const newImage: UploadedImage = {
-        id: `primary-${Date.now()}`,
+        id: crypto.randomUUID(),
         file,
         preview,
       };
@@ -124,18 +128,16 @@ export default function ImageUploadComponent() {
                 alt="Primary image preview"
                 className="h-full w-full object-cover"
               />
-              <div className="group absolute inset-0 flex items-center justify-center bg-black/0 transition-colors hover:bg-black/40">
-                <button
-                  onClick={e => {
-                    e.stopPropagation();
-                    removePrimaryImage();
-                  }}
-                  className="rounded-full bg-white/90 p-3 text-slate-900 opacity-0 transition-all group-hover:opacity-100 hover:bg-white hover:text-red-600"
-                  aria-label="Remove primary image"
-                >
-                  <X className="h-6 w-6" />
-                </button>
-              </div>
+
+              <Uploader
+                isAllowedToUpload={uploadPrimary}
+                file={primaryImage.file}
+                type="DEFAULT"
+                variantId={variantId}
+                imageId={primaryImage.id}
+                removeImage={removePrimaryImage}
+              />
+
               <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/60 to-transparent p-3">
                 <p className="truncate text-sm font-medium text-white">{primaryImage.file.name}</p>
               </div>
@@ -170,6 +172,12 @@ export default function ImageUploadComponent() {
               ))
             : null}
         </div>
+
+        {primaryImage?.file && !uploadPrimary ? (
+          <Button type="button" onClick={() => setUploadPrimary(true)}>
+            Upload
+          </Button>
+        ) : null}
       </div>
 
       {/* SECONDARY IMAGES SECTION */}
@@ -237,15 +245,14 @@ export default function ImageUploadComponent() {
                   className="h-full w-full object-cover"
                 />
 
-                <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/40">
-                  <button
-                    onClick={() => removeSecondaryImage(image.id)}
-                    className="rounded-full bg-white/90 p-2 text-slate-900 opacity-0 transition-all group-hover:opacity-100 hover:bg-white hover:text-red-600"
-                    aria-label="Remove image"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
+                <Uploader
+                  isAllowedToUpload={uploadSecondary}
+                  file={image.file}
+                  type="SECONDARY"
+                  variantId={variantId}
+                  imageId={image.id}
+                  removeImage={removeSecondaryImage}
+                />
 
                 <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/60 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
                   <p className="truncate text-xs font-medium text-white">{image.file.name}</p>
@@ -294,6 +301,10 @@ export default function ImageUploadComponent() {
               </ul>
             ))}
           </div>
+        ) : null}
+
+        {secondaryImages.length > 0 && !uploadSecondary ? (
+          <Button onClick={() => setUploadSecondary(true)}>Upload</Button>
         ) : null}
 
         {/* Empty state message for secondary */}
