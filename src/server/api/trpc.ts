@@ -90,6 +90,8 @@ type AdminAuthenticationContext = {
 const adminMiddleware = t.middleware(async ({ next }) => {
   const { data: session, error: sessionError } = await tryCatch(getServerAuthSession());
 
+  console.log(session);
+
   if (sessionError) {
     console.error(sessionError);
     throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to check authentication" });
@@ -99,7 +101,7 @@ const adminMiddleware = t.middleware(async ({ next }) => {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "User not authenticated" });
   }
 
-  if (session.user.role !== "ADMIN") throw new TRPCError({ code: "FORBIDDEN", message: "Admin only" });
+  if (session.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Admin only" });
 
   return await next({
     ctx: {

@@ -48,7 +48,7 @@ export type UserDataTableType = {
   email?: string | null;
 };
 
-export const columns: ColumnDef<UserWithRole>[] = [
+const columns: ColumnDef<UserWithRole>[] = [
   {
     id: "select",
     header: ({ table }) => (
@@ -174,7 +174,7 @@ export function UserDataTable() {
     data: usersList,
     isLoading,
     isRefetching,
-  } = api.admin.getUsersList.useQuery({
+  } = api.user.getUsersList.useQuery({
     limit: pageSize,
     offset: pageIndex * pageSize,
   });

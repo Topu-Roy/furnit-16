@@ -1,5 +1,8 @@
-import { getServerAuthSession } from "@/auth/auth";
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { auth, getServerAuthSession } from "@/auth/auth";
+import { adminProcedure, createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { TRPCError } from "@trpc/server";
+import { headers } from "next/headers";
+import { getUsersListInputSchema } from "../schema/user";
 
 export const userRouter = createTRPCRouter({
   getUserInfo: publicProcedure.query(async ({ ctx }) => {
@@ -26,5 +29,20 @@ export const userRouter = createTRPCRouter({
     });
 
     return user;
+  }),
+  getUsersList: adminProcedure.input(getUsersListInputSchema).query(async ({ input }) => {
+    const hasPermission = await auth.api.userHasPermission({
+      headers: await headers(),
+      body: { permission: { user: ["list"] } },
+    });
+
+    if (!hasPermission.success) throw new TRPCError({ code: "UNAUTHORIZED", message: "User not authorized" });
+
+    const users = await auth.api.listUsers({
+      headers: await headers(),
+      query: { limit: input.limit, sortBy: "createdAt", offset: input.offset, sortDirection: "desc" },
+    });
+
+    return users;
   }),
 });
