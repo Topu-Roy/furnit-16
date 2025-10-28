@@ -1,4 +1,4 @@
-import { Category } from "@/generated/prisma/enums";
+import { Category, Color, ImageType } from "@/generated/prisma/enums";
 import { array, enum as enum_, number, object, string } from "zod/v4";
 
 export const getPaginatedProductsInputSchema = object({
@@ -18,15 +18,16 @@ export const createProductInputSchema = object({
 });
 
 export const imageSchema = object({
-  type: enum_(["DEFAULT", "SECONDARY"]),
+  type: enum_(ImageType),
   imageUrl: string().nonempty(),
 });
 
-export const createProductVariantInputSchema = array(
+export const createVariantsAndImagesInputSchema = array(
   object({
+    name: string().nonempty(),
     productId: string().nonempty(),
     quantity: number().int().positive(),
-    color: enum_(["RED", "BROWN", "WHITE", "BLACK"]),
+    color: enum_(Color),
     images: array(imageSchema),
   })
 );

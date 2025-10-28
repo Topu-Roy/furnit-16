@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Uploader } from "@/app/demo/uploader";
+import { Uploader } from "@/app/admin/product/update-product/[id]/uploader";
 import { Star, Upload } from "lucide-react";
 import Image from "next/image";
 import { useDropzone } from "react-dropzone";

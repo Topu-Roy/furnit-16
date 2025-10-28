@@ -4,7 +4,7 @@ import { useForm } from "@tanstack/react-form";
 import type { Category } from "@/generated/prisma/enums";
 import { createProductInputSchema } from "@/server/api/schema/product";
 import { api } from "@/trpc/react";
-import { DollarSign, ListCollapse, Percent, TextInitial } from "lucide-react";
+import { DollarSign, Percent } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,7 @@ export default function CreateProduct() {
         e.preventDefault();
         void form.handleSubmit();
       }}
-      className="space-y-8"
+      className="bg-card border-border mx-auto mt-8 max-w-4xl space-y-8 rounded-lg border p-4 shadow-md"
     >
       <FieldGroup>
         <form.Field name="productTitle">
@@ -74,9 +74,9 @@ export default function CreateProduct() {
 
             return (
               <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                <FieldLabel htmlFor={field.name}>Title</FieldLabel>
                 <InputGroup>
-                  <InputGroupTextarea
+                  <InputGroupInput
                     id={field.name}
                     name={field.name}
                     value={field.state.value}
@@ -85,9 +85,6 @@ export default function CreateProduct() {
                     aria-invalid={isInvalid}
                     placeholder="product title"
                   />
-                  <InputGroupAddon>
-                    <TextInitial />
-                  </InputGroupAddon>
                 </InputGroup>
                 <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
               </Field>
@@ -100,7 +97,7 @@ export default function CreateProduct() {
 
             return (
               <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                <FieldLabel htmlFor={field.name}>Description</FieldLabel>
                 <InputGroup>
                   <InputGroupTextarea
                     id={field.name}
@@ -111,68 +108,76 @@ export default function CreateProduct() {
                     aria-invalid={isInvalid}
                     placeholder="product description"
                   />
-                  <InputGroupAddon>
-                    <ListCollapse />
-                  </InputGroupAddon>
                 </InputGroup>
                 <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
               </Field>
             );
           }}
         </form.Field>
-        <form.Field name="price">
-          {field => {
-            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+        <div className="flex w-full justify-between gap-4">
+          <form.Field name="price">
+            {field => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Price</FieldLabel>
-                <InputGroup>
-                  <InputGroupInput
-                    id={field.name}
-                    name={field.name}
-                    type="number"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={e => field.handleChange(Number(e.target.value))}
-                    aria-invalid={isInvalid}
-                    placeholder="49"
-                  />
-                  <InputGroupAddon>
-                    <DollarSign />
-                  </InputGroupAddon>
-                </InputGroup>
-                <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
-              </Field>
-            );
-          }}
-        </form.Field>
-        <form.Field name="discount">
-          {field => {
-            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>Price</FieldLabel>
+                  <InputGroup>
+                    <InputGroupInput
+                      id={field.name}
+                      name={field.name}
+                      type="number"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={e => {
+                        const value = parseFloat(e.target.value);
+                        field.handleChange(isNaN(value) ? 0 : value);
+                      }}
+                      aria-invalid={isInvalid}
+                      placeholder="49"
+                    />
+                    <InputGroupAddon>
+                      <DollarSign />
+                    </InputGroupAddon>
+                  </InputGroup>
+                  <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                </Field>
+              );
+            }}
+          </form.Field>
+          <form.Field name="discount">
+            {field => {
+              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Discount</FieldLabel>
-                <InputGroup>
-                  <InputGroupInput
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={e => field.handleChange(Number(e.target.value))}
-                    aria-invalid={isInvalid}
-                    placeholder="product description"
-                  />
-                  <InputGroupAddon>
-                    <Percent />
-                  </InputGroupAddon>
-                </InputGroup>
-                <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
-              </Field>
-            );
-          }}
-        </form.Field>
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor={field.name}>
+                    Discount <span className="text-muted-foreground text-sm">(in percentage)</span>
+                  </FieldLabel>
+                  <InputGroup>
+                    <InputGroupInput
+                      id={field.name}
+                      name={field.name}
+                      type="number"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={e => {
+                        const value = parseInt(e.target.value);
+                        field.handleChange(isNaN(value) ? 0 : value);
+                      }}
+                      aria-invalid={isInvalid}
+                      placeholder="product description"
+                    />
+                    <InputGroupAddon>
+                      <Percent />
+                    </InputGroupAddon>
+                  </InputGroup>
+                  <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                </Field>
+              );
+            }}
+          </form.Field>
+        </div>
         <form.Field name="category">
           {field => {
             const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;

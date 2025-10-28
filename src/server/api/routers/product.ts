@@ -1,8 +1,8 @@
 import { Category, type Color } from "@/generated/prisma/enums";
 import {
   createProductInputSchema,
-  createProductVariantInputSchema,
   createReviewInputSchema,
+  createVariantsAndImagesInputSchema,
   getPaginatedProductsInputSchema,
   // updateImageUrlInputSchema,
   updateProductInputSchema,
@@ -270,72 +270,34 @@ export const productRouter = createTRPCRouter({
       return product;
     }),
 
-  createProductVariants: adminProcedure.input(createProductVariantInputSchema).mutation(async ({ ctx, input }) => {
-    const transactionRes = await ctx.db.$transaction(async tx => {
-      const createdVariants: {
-        variantId: string;
-        imagesCreated: number;
-        color: Color;
-      }[] = [];
-
-      const variantPromises = input.map(item => {
-        return tx.variant
-          .create({
+  createVariantsAndImages: adminProcedure
+    .input(createVariantsAndImagesInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      const transactionRes = await ctx.db.$transaction(async tx => {
+        const variantPromises = input.flatMap(item =>
+          tx.variant.create({
             data: {
-              productId: item.productId,
-              quantity: item.quantity,
               color: item.color,
+              name: item.name,
+              quantity: item.quantity,
+              productId: item.productId,
+              images: {
+                create: item.images.map(img => ({ imageUrl: img.imageUrl, type: img.type })),
+              },
             },
             select: {
               id: true,
-              color: true,
+              name: true,
             },
           })
-          .then(variant => ({ variant, images: item.images }));
-      });
-
-      //* Create all the variants all at once before images cause images depends on variants
-      const newVariants = await Promise.all(variantPromises);
-
-      const imagePromises = newVariants
-        .filter(item => item.images.length > 0) // Exclude variants with no images
-        .map(item =>
-          tx.image
-            .createMany({
-              data: item.images.map(img => ({
-                variantId: item.variant.id,
-                type: img.type,
-                images: img.imageUrl,
-              })),
-            })
-            .then(res => {
-              createdVariants.push({
-                variantId: item.variant.id,
-                color: item.variant.color,
-                imagesCreated: res.count,
-              });
-            })
         );
 
-      // Handle variants without images synchronously
-      newVariants
-        .filter(item => item.images.length === 0)
-        .forEach(item => {
-          createdVariants.push({
-            variantId: item.variant.id,
-            color: item.variant.color,
-            imagesCreated: 0,
-          });
-        });
+        const data = await Promise.all(variantPromises);
+        return data;
+      });
 
-      //* Create all the images, all at once
-      await Promise.all(imagePromises);
-
-      return createdVariants;
-    });
-
-    return transactionRes;
-  }),
+      return transactionRes;
+    }),
 
   // updateImageUrl: adminProcedure.input(updateImageUrlInputSchema).mutation(async ({ ctx, input }) => {
   //   const product = await ctx.db.product.update({

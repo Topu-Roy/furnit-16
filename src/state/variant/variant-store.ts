@@ -8,12 +8,18 @@ type Image = {
 };
 
 export type VariantAtom = {
+  name: string;
   variantId: string;
   quantity: number;
   color: Color;
 };
 
-const defaultVariant = { variantId: crypto.randomUUID(), color: "BLACK", quantity: 0 } satisfies VariantAtom;
+const defaultVariant = {
+  variantId: crypto.randomUUID(),
+  name: "",
+  color: "BLACK",
+  quantity: 0,
+} satisfies VariantAtom;
 
 export const variantsAtom = atom<VariantAtom[]>([defaultVariant]);
 export const imagesAtom = atom<Image[]>([]);
