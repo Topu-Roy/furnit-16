@@ -30,6 +30,7 @@ export async function SeedDB() {
                 },
                 variants: {
                   create: product.variants.map(variant => ({
+                    name: "variant",
                     color: variant.color,
                     quantity: variant.quantity,
                     createdAt: variant.createdAt,
