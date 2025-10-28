@@ -1,3 +1,4 @@
+import { Category } from "@/generated/prisma/enums";
 import { array, enum as enum_, number, object, string } from "zod/v4";
 
 export const getPaginatedProductsInputSchema = object({
@@ -6,12 +7,14 @@ export const getPaginatedProductsInputSchema = object({
 });
 
 export const createProductInputSchema = object({
-  createdBy: string().nonempty(),
-  productTitle: string().nonempty(),
-  description: string().nonempty(),
-  price: number().positive(),
-  discount: number().int().nonnegative().optional(),
-  category: enum_(["CHAIR", "TABLE", "BED", "SOFA", "WARDROBE", "RACK", "LAMP"]),
+  productTitle: string().max(150, "Title too long.").nonempty("Product title is too short."),
+  description: string().nonempty("Description is required."),
+  price: number().positive("Price must be a positive number."),
+  discount: number()
+    .int("Discount must be a whole number.")
+    .max(100, "Percentage can't be greater than 100.")
+    .nonnegative("Discount cannot be negative."),
+  category: enum_(Category, "Please select a valid category."),
 });
 
 export const imageSchema = object({
