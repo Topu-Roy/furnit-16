@@ -13,7 +13,7 @@ export function ActionButtons({ productId }: { productId: string }) {
   const utils = api.useUtils();
 
   const isInCart = useMemo(() => {
-    return cartItems?.some(item => item.productId === productId) ?? false;
+    return cartItems?.some(item => item.Product.id === productId) ?? false;
   }, [cartItems, productId]);
 
   function addToCart() {

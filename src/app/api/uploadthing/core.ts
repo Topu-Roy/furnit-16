@@ -1,6 +1,5 @@
 import { getServerAuthSession } from "@/auth/auth";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
-import { UploadThingError } from "uploadthing/server";
 
 const f = createUploadthing();
 
@@ -12,9 +11,8 @@ export const UTImageRouter = {
       //* This code runs on the server before upload
       const session = await getServerAuthSession();
 
-      if (session?.user.role !== "admin") {
-        throw new UploadThingError({ code: "FORBIDDEN", message: "Not an admin." }) as Error;
-      }
+      // Check admin
+      if (session?.user.role !== "admin") throw new Error("Not an admin");
 
       //* Whatever is returned here is accessible in onUploadComplete as `metadata`
       return { userId: session.user.id };
