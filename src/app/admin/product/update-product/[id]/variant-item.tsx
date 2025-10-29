@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import { useForm } from "@tanstack/react-form";
 import { Color } from "@/generated/prisma/enums";
-import { variantsAtom } from "@/state/variant/variant-store";
-import { useAtom } from "jotai";
+import { imagesAtom, variantsAtom } from "@/state/variant/variant-store";
+import { useAtom, useSetAtom } from "jotai";
 import { enum as enum_, number, string, z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -27,13 +27,13 @@ const COLORS = ["RED", "BROWN", "WHITE", "BLACK", "GREEN"] as const;
 const createVariantSchema = z.object({
   name: string().nonempty(),
   variantId: string().nonempty(),
-  productId: string().nonempty(),
   quantity: number().int("Must be a integer.").positive("Can't be a negative number").min(0, "Must be at least 0"),
   color: enum_(Color, "Choose a valid color."),
 });
 
 export function VariantItem({ variantId, variantIndex }: { variantId: string; variantIndex: number }) {
   const [variants, setVariants] = useAtom(variantsAtom);
+  const setImages = useSetAtom(imagesAtom);
 
   useEffect(() => {
     console.log(variants);
@@ -41,9 +41,8 @@ export function VariantItem({ variantId, variantIndex }: { variantId: string; va
 
   const form = useForm({
     defaultValues: {
-      name: "",
       variantId: variantId,
-      productId: crypto.randomUUID(),
+      name: "",
       quantity: 0,
       color: "",
     },
@@ -63,6 +62,7 @@ export function VariantItem({ variantId, variantIndex }: { variantId: string; va
 
   function removeVariant(id: string) {
     setVariants(variants.filter(item => item.variantId !== id));
+    setImages(prev => prev.filter(img => img.variantId !== variantId));
   }
 
   return (
@@ -82,14 +82,19 @@ export function VariantItem({ variantId, variantIndex }: { variantId: string; va
 
       <Separator />
 
-      <form
-        onSubmit={e => {
-          e.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
+      <form onSubmit={e => e.preventDefault()}>
         <FieldGroup>
-          <form.Field name="name">
+          <form.Field
+            name="name"
+            validators={{
+              onChange: ({ value }) =>
+                value
+                  ? setVariants(prev =>
+                      prev.map(item => (item.variantId === variantId ? { ...item, name: value } : item))
+                    )
+                  : undefined,
+            }}
+          >
             {field => {
               const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
               return (
@@ -106,14 +111,32 @@ export function VariantItem({ variantId, variantIndex }: { variantId: string; va
                       placeholder="variant-alpha"
                     />
                   </InputGroup>
-                  <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                  <FieldContent>
+                    {isInvalid && (
+                      <FieldError
+                        errors={field.state.meta.errors.map(e => ({
+                          message: typeof e === "string" ? e : e?.message,
+                        }))}
+                      />
+                    )}
+                  </FieldContent>
                 </Field>
               );
             }}
           </form.Field>
 
           <div className="flex w-full items-start justify-between gap-4">
-            <form.Field name="quantity">
+            <form.Field
+              name="quantity"
+              validators={{
+                onChange: ({ value }) =>
+                  value
+                    ? setVariants(prev =>
+                        prev.map(item => (item.variantId === variantId ? { ...item, quantity: value } : item))
+                      )
+                    : undefined,
+              }}
+            >
               {field => {
                 const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
@@ -134,13 +157,33 @@ export function VariantItem({ variantId, variantIndex }: { variantId: string; va
                         placeholder="0"
                       />
                     </InputGroup>
-                    <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                    <FieldContent>
+                      {isInvalid && (
+                        <FieldError
+                          errors={field.state.meta.errors.map(e => ({
+                            message: typeof e === "string" ? e : e?.message,
+                          }))}
+                        />
+                      )}
+                    </FieldContent>
                   </Field>
                 );
               }}
             </form.Field>
 
-            <form.Field name="color">
+            <form.Field
+              name="color"
+              validators={{
+                onChange: ({ value }) =>
+                  value
+                    ? setVariants(prev =>
+                        prev.map(item =>
+                          item.variantId === variantId ? { ...item, color: value as Color } : item
+                        )
+                      )
+                    : undefined,
+              }}
+            >
               {field => {
                 const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
@@ -167,7 +210,15 @@ export function VariantItem({ variantId, variantIndex }: { variantId: string; va
                         </SelectGroup>
                       </SelectContent>
                     </Select>
-                    <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                    <FieldContent>
+                      {isInvalid && (
+                        <FieldError
+                          errors={field.state.meta.errors.map(e => ({
+                            message: typeof e === "string" ? e : e?.message,
+                          }))}
+                        />
+                      )}
+                    </FieldContent>
                   </Field>
                 );
               }}

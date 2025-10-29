@@ -17,8 +17,8 @@ export type VariantAtom = {
 const defaultVariant = {
   variantId: crypto.randomUUID(),
   name: "",
-  color: "BLACK",
   quantity: 0,
+  color: "BLACK",
 } satisfies VariantAtom;
 
 export const variantsAtom = atom<VariantAtom[]>([defaultVariant]);

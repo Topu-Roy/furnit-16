@@ -27,15 +27,7 @@ export function Uploader({ file, variantId, type, imageId, removeImage, isAllowe
     onClientUploadComplete: res => {
       const url = res?.[0]?.ufsUrl ?? null;
 
-      setImageAtom(prev => {
-        const item = prev.find(item => item.variantId === variantId);
-
-        if (item) {
-          return prev.map(prev => (prev.variantId === item.variantId ? { ...item, imageUrl: url, type } : prev));
-        }
-
-        return [...prev, { variantId, type, imageUrl: url }];
-      });
+      setImageAtom(prev => [...prev, { variantId, type, imageUrl: url }]);
       setProgress(100);
     },
     onUploadError: e => {

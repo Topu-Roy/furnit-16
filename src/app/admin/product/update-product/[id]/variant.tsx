@@ -17,12 +17,10 @@ export function Variant({ productId }: { productId: string }) {
     setVariants(prev => [
       ...prev,
       {
-        productId,
         variantId: crypto.randomUUID(),
         name: "",
         quantity: 0,
         color: "BLACK",
-        images: [{ imageUrl: "", type: "DEFAULT" }],
       },
     ]);
   }

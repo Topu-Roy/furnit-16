@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Category } from "@/generated/prisma/enums";
 import { db } from "@/server/db";
 import { Footer } from "@/components/footer";
@@ -7,6 +8,18 @@ import { ProductCard } from "./_components/product-card";
 import { ShopPagination } from "./_components/shop-pagination";
 
 export default async function Shop({ searchParams }: PageProps<"/shop">) {
+  return (
+    <Suspense fallback={"Loading..."}>
+      <AsyncShop searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+async function AsyncShop({ searchParams }: Props) {
   const params = await searchParams;
   const page = params.page ? parseInt(params.page as string) : 1;
   const category = params.category ?? "ALL";

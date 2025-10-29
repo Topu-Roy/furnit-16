@@ -1,4 +1,4 @@
-import { Category, type Color } from "@/generated/prisma/enums";
+import { Category } from "@/generated/prisma/enums";
 import {
   createProductInputSchema,
   createReviewInputSchema,
@@ -274,7 +274,7 @@ export const productRouter = createTRPCRouter({
     .input(createVariantsAndImagesInputSchema)
     .mutation(async ({ ctx, input }) => {
       const transactionRes = await ctx.db.$transaction(async tx => {
-        const variantPromises = input.flatMap(item =>
+        const variantPromises = input.map(item =>
           tx.variant.create({
             data: {
               color: item.color,
