@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { authClient } from "@/auth/auth-client";
+import { api } from "@/trpc/react";
 import { Menu, Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import { ProfileDropdown } from "./profile-dropdown";
 
 export function Header() {
   const { data: session } = authClient.useSession();
+  const { data } = api.cart.getCartItemCount.useQuery();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
@@ -44,8 +46,8 @@ export function Header() {
             <Link href="/cart">
               <Button variant="ghost" size="icon" className="relative">
                 <ShoppingCart className="h-5 w-5" />
-                <span className="bg-accent text-accent-foreground absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full text-xs">
-                  0
+                <span className="bg-primary text-primary-foreground absolute top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-xs">
+                  {data ?? 0}
                 </span>
               </Button>
             </Link>

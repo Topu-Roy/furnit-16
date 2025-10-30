@@ -40,7 +40,7 @@ export function AdminSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
-            <Link href={"/admin"}>
+            <Link href={"/admin/user"}>
               <SidebarMenuItem>
                 <SidebarMenuButton tooltip={"Dashboard"} isActive={pathname === "/admin"}>
                   <NotebookTabs />

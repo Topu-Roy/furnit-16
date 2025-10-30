@@ -1,11 +1,8 @@
-"use cache: private";
-
 import { Suspense } from "react";
 import { ProductCard } from "@/app/shop/_components/product-card";
 import type { Category } from "@/generated/prisma/enums";
 import { api } from "@/trpc/server";
 import { RotateCcw, Shield, Truck } from "lucide-react";
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
@@ -15,8 +12,6 @@ import { Gallery } from "./_components/image-glary";
 import { ReviewCard } from "./_components/review-card";
 
 export default async function ProductPage({ params }: PageProps<"/product/[id]">) {
-  cacheLife("seconds");
-
   const { id } = await params;
 
   return (

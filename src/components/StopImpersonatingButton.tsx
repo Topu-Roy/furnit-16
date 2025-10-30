@@ -20,7 +20,7 @@ export function StopImpersonatingButton() {
     mutate(undefined, {
       onSuccess() {
         refetch();
-        router.push("/admin");
+        router.push("/admin/user");
       },
       onError(context) {
         toast.error(context.message ?? "Failed to stop impersonating the user.");

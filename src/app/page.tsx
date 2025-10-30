@@ -1,14 +1,13 @@
 import { Suspense } from "react";
 import { api } from "@/trpc/server";
 import { ArrowRight } from "lucide-react";
-import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
 
-export default async function Home() {
+export default function Home() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -76,9 +75,6 @@ export default async function Home() {
 }
 
 async function Products() {
-  "use cache: private";
-  cacheLife("minutes");
-
   const featuredProducts = await api.product.getPaginatedProducts({
     currentPage: 1,
     perPage: 5,

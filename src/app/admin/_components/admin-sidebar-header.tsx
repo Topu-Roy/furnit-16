@@ -113,7 +113,7 @@ export function AdminSidebarHeader() {
                     Home
                   </DropdownMenuItem>
                 </Link>
-                <Link href={"/admin"}>
+                <Link href={"/admin/user"}>
                   <DropdownMenuItem>
                     <CircleUser />
                     Dashboard
