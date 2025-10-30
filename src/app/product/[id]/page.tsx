@@ -1,18 +1,22 @@
+"use cache: private";
+
 import { Suspense } from "react";
 import { ProductCard } from "@/app/shop/_components/product-card";
 import type { Category } from "@/generated/prisma/enums";
 import { api } from "@/trpc/server";
 import { RotateCcw, Shield, Truck } from "lucide-react";
-import Image from "next/image";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ActionButtons } from "./_components/action-buttons";
+import { Gallery } from "./_components/image-glary";
 import { ReviewCard } from "./_components/review-card";
 
 export default async function ProductPage({ params }: PageProps<"/product/[id]">) {
+  cacheLife("seconds");
+
   const { id } = await params;
 
   return (
@@ -58,17 +62,7 @@ async function AsyncProductPage({ productId }: { productId: string }) {
           {/* ---------- Two-column layout ---------- */}
           <div className="mb-16 grid grid-cols-1 gap-12 lg:grid-cols-2">
             {/* ---- Image gallery ---- */}
-            <div>
-              <div className="bg-muted mb-4 flex aspect-square items-center justify-center overflow-hidden rounded-lg">
-                <Image
-                  height={720}
-                  width={1024}
-                  src={product.variants[0]?.images[0]?.imageUrl ?? "/placeholder.svg"}
-                  alt={product.title}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </div>
+            <Gallery product={product} />
 
             {/* ---- Product info ---- */}
             <div>
@@ -85,20 +79,6 @@ async function AsyncProductPage({ productId }: { productId: string }) {
                 </div>
                 <p className="text-muted-foreground">{product.description}</p>
               </div>
-
-              {/* ---- Variants ---- */}
-              {product.variants.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-foreground mb-3 font-semibold">Color</h3>
-                  <div className="flex gap-3">
-                    {product.variants.map(v => (
-                      <Button key={v.id} variant="outline" size="sm" className="rounded-lg px-4 py-2">
-                        {v.color}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* ---- Quantity & CTA ---- */}
               <div className="mb-8 flex gap-4">

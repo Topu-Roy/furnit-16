@@ -13,7 +13,7 @@ export function ProductCardButton({ productId }: { productId: string }) {
   const utils = api.useUtils();
 
   const isInCart = useMemo(() => {
-    return cartItems?.some(item => item.productId === productId) ?? false;
+    return cartItems?.some(item => item.Product.id === productId) ?? false;
   }, [cartItems, productId]);
 
   function addToCart() {
@@ -48,6 +48,7 @@ export function ProductCardButton({ productId }: { productId: string }) {
         variant="outline"
         className="h-9 flex-1 gap-2 bg-transparent"
         aria-label="Add to cart"
+        disabled={isInCart}
       >
         {isInCart ? (
           <>
