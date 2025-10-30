@@ -1,14 +1,14 @@
+import { Suspense } from "react";
+import { api } from "@/trpc/server";
 import { ArrowRight } from "lucide-react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { dummyProducts } from "@/lib/dummy-data";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
 
-export default function Home() {
-  const featuredProducts = dummyProducts.slice(0, 4);
-
+export default async function Home() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -35,19 +35,9 @@ export default function Home() {
       </section>
 
       {/* Featured Products */}
-      <section className="py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-12">
-            <h2 className="text-foreground mb-4 text-3xl font-bold md:text-4xl">Featured Collection</h2>
-            <p className="text-muted-foreground">Discover our handpicked selection of premium furniture pieces</p>
-          </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map(product => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <Suspense fallback={"Loading..."}>
+        <Products />
+      </Suspense>
 
       {/* Categories Section */}
       <section className="bg-muted/30 py-16 md:py-24">
@@ -82,5 +72,31 @@ export default function Home() {
 
       <Footer />
     </div>
+  );
+}
+
+async function Products() {
+  "use cache: private";
+  cacheLife("minutes");
+
+  const featuredProducts = await api.product.getPaginatedProducts({
+    currentPage: 1,
+    perPage: 5,
+  });
+
+  return (
+    <section className="py-16 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12">
+          <h2 className="text-foreground mb-4 text-3xl font-bold md:text-4xl">Featured Collection</h2>
+          <p className="text-muted-foreground">Discover our handpicked selection of premium furniture pieces</p>
+        </div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {featuredProducts.map(product => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

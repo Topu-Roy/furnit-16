@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { authClient } from "@/auth/auth-client";
 import { Menu, Search, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ProfileDropdown } from "./profile-dropdown";
 
 export function Header() {
+  const { data: session } = authClient.useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const isLoggedIn = true;
 
   return (
     <header className="bg-background border-border sticky top-0 z-50 border-b">
@@ -49,16 +50,16 @@ export function Header() {
               </Button>
             </Link>
 
-            {isLoggedIn ? (
+            {session?.user.id ? (
               <ProfileDropdown />
             ) : (
               <div className="flex items-center gap-2">
-                <Link href="/login">
+                <Link href="/auth/sign-in">
                   <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
                     Login
                   </Button>
                 </Link>
-                <Link href="/register">
+                <Link href="/auth/sign-up">
                   <Button size="sm" className="hidden sm:inline-flex">
                     Sign Up
                   </Button>
@@ -84,14 +85,14 @@ export function Header() {
             <Link href="/" className="hover:text-primary py-2 text-sm font-medium transition-colors">
               Contact
             </Link>
-            {!isLoggedIn && (
+            {!session && (
               <div className="border-border flex flex-col gap-2 border-t pt-2">
-                <Link href="/login">
+                <Link href="/auth/sign-in">
                   <Button variant="ghost" size="sm" className="w-full justify-start">
                     Login
                   </Button>
                 </Link>
-                <Link href="/register">
+                <Link href="/auth/sign-up">
                   <Button size="sm" className="w-full justify-start">
                     Sign Up
                   </Button>
