@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
 import { useAddPasskeyMutation, useDeletePasskeyMutation } from "@/auth/hooks/mutations";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { type Passkey } from "better-auth/plugins/passkey";
-import { Key, Plus, Trash2 } from "lucide-react";
+import { Key, PenLine, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { object, string, type infer as ZodInfer } from "zod/v4";
+import { object, string } from "zod/v4";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,8 +18,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -28,38 +27,42 @@ const passkeySchema = object({
   name: string().nonempty("Name is required"),
 });
 
-type PasskeyForm = ZodInfer<typeof passkeySchema>;
-
 export function PasskeyManagement({ passkeys }: { passkeys: Passkey[] }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const router = useRouter();
   const { mutateAsync: addPasskey, isPending: isAddPasskeyPending } = useAddPasskeyMutation();
   const { mutateAsync: deletePasskey, isPending: isDeletePasskeyPending } = useDeletePasskeyMutation();
 
-  const form = useForm<PasskeyForm>({
-    resolver: zodResolver(passkeySchema),
+  const form = useForm({
     defaultValues: {
       name: "",
     },
+    validators: {
+      onChange: passkeySchema,
+      onSubmit: passkeySchema,
+    },
+    onSubmit: ({ value }) => {
+      void addPasskey(
+        {
+          data: {
+            name: value.name,
+          },
+        },
+        {
+          onError: error => {
+            toast.error(error.message ?? "Failed to add passkey");
+            setIsDialogOpen(false);
+          },
+          onSuccess: () => {
+            toast.success("Passkey added successfully");
+            router.refresh();
+            setIsDialogOpen(false);
+            form.reset();
+          },
+        }
+      );
+    },
   });
-
-  async function handleAddPasskey(data: PasskeyForm) {
-    await addPasskey(
-      { data },
-      {
-        onError: error => {
-          toast.error(error.message ?? "Failed to add passkey");
-          setIsDialogOpen(false);
-        },
-        onSuccess: () => {
-          toast.success("Passkey added successfully");
-          router.refresh();
-          setIsDialogOpen(false);
-          form.reset();
-        },
-      }
-    );
-  }
 
   async function handleDeletePasskey(passkeyId: string) {
     await deletePasskey(
@@ -111,34 +114,57 @@ export function PasskeyManagement({ passkeys }: { passkeys: Passkey[] }) {
                   </DialogDescription>
                 </DialogHeader>
 
-                <Form {...form}>
-                  <form className="space-y-4" onSubmit={form.handleSubmit(handleAddPasskey)}>
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Name</FormLabel>
-                          <FormControl>
-                            <Input {...field} placeholder="e.g., MacBook Pro, iPhone" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    void form.handleSubmit();
+                  }}
+                  className="space-y-4"
+                >
+                  <FieldGroup>
+                    <form.Field name="name">
+                      {field => {
+                        const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-                    <Button
-                      type="submit"
-                      disabled={isAddPasskeyPending}
-                      className="w-full"
-                      onClick={e => {
-                        e.stopPropagation();
+                        return (
+                          <Field data-invalid={isInvalid}>
+                            <FieldLabel htmlFor={field.name}>Name</FieldLabel>
+                            <InputGroup>
+                              <InputGroupInput
+                                id={field.name}
+                                name={field.name}
+                                value={field.state.value}
+                                onBlur={field.handleBlur}
+                                onChange={e => field.handleChange(e.target.value)}
+                                aria-invalid={isInvalid}
+                                type="text"
+                                placeholder="Desktop"
+                              />
+                              <InputGroupAddon>
+                                <PenLine />
+                              </InputGroupAddon>
+                            </InputGroup>
+
+                            <FieldContent>
+                              {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                            </FieldContent>
+                          </Field>
+                        );
                       }}
-                    >
-                      {isAddPasskeyPending ? <Spinner /> : "Add Passkey"}
-                    </Button>
-                  </form>
-                </Form>
+                    </form.Field>
+                  </FieldGroup>
+
+                  <Button
+                    type="submit"
+                    disabled={isAddPasskeyPending}
+                    className="w-full"
+                    onClick={e => {
+                      e.stopPropagation();
+                    }}
+                  >
+                    {isAddPasskeyPending ? <Spinner /> : "Add Passkey"}
+                  </Button>
+                </form>
               </DialogContent>
             </Dialog>
           </div>

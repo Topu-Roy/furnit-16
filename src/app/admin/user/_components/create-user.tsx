@@ -106,7 +106,6 @@ export function CreateUser() {
         </DialogHeader>
 
         <form
-          id="sign_in_with_email_form"
           onSubmit={e => {
             e.preventDefault();
             void form.handleSubmit();

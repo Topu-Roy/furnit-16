@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useForm } from "@tanstack/react-form";
 import { useDeleteUserMutation } from "@/auth/hooks/mutations";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { boolean, object, string, type infer as ZodInfer } from "zod/v4";
+import { boolean, object, string } from "zod/v4";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -19,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -36,18 +35,27 @@ const confirmSchema = object({
   }),
 });
 
-type ConfirmValues = ZodInfer<typeof confirmSchema>;
-
 export function ConfirmAccountDeletion() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { mutate, isPending } = useDeleteUserMutation();
 
-  const form = useForm<ConfirmValues>({
-    resolver: zodResolver(confirmSchema),
+  const form = useForm({
     defaultValues: {
       confirmationInput: "",
       confirmDelete: false,
+    },
+    validators: {
+      onChange: confirmSchema,
+      onSubmit: confirmSchema,
+    },
+    onSubmit: ({ value }) => {
+      if (!value.confirmDelete) {
+        toast.error("You must confirm the deletion.");
+        return;
+      }
+
+      setOpen(true);
     },
   });
 
@@ -68,14 +76,6 @@ export function ConfirmAccountDeletion() {
     );
   }
 
-  function onSubmit(values: ConfirmValues) {
-    if (!values.confirmDelete) {
-      toast.error("You must confirm the deletion.");
-      return;
-    }
-    setOpen(true);
-  }
-
   return (
     <>
       <section>
@@ -89,61 +89,73 @@ export function ConfirmAccountDeletion() {
           </div>
         </div>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Confirmation Input */}
-            <div className="space-y-2">
-              <Label htmlFor="confirmation-input" className="text-sm font-medium">
-                Please type &quot;DELETE MY ACCOUNT&quot; to confirm
-              </Label>
-              <FormField
-                control={form.control}
-                name="confirmationInput"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <Input id="confirmation-input" type={"text"} placeholder={"DELETE MY ACCOUNT"} {...field} />
-                    </FormControl>
-                    <FormMessage className="text-xs" />
-                  </FormItem>
-                )}
-              />
-            </div>
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            void form.handleSubmit();
+          }}
+          className="space-y-8"
+        >
+          <FieldGroup>
+            <form.Field name="confirmationInput">
+              {field => {
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
-            {/* Checkbox */}
-            <FormField
-              control={form.control}
-              name="confirmDelete"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="border-destructive/30 bg-destructive/5 flex items-start gap-3 border p-4">
-                    <FormControl>
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>Type &quot;DELETE MY ACCOUNT&quot; to confirm</FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={e => field.handleChange(e.target.value)}
+                      aria-invalid={isInvalid}
+                      type="text"
+                    />
+                    <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="confirmDelete">
+              {field => {
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
+
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <div className="border-destructive/30 bg-destructive/5 flex items-start gap-3 border p-4">
                       <Checkbox
-                        id="confirm-delete"
                         className="border-destructive data-[state=checked]:bg-destructive data-[state=checked]:border-destructive mt-0.5"
-                        checked={!!field.value}
-                        onCheckedChange={field.onChange}
+                        checked={!!field.state.value}
+                        onCheckedChange={e => field.handleChange(e === true)}
+                        id={field.name}
+                        name={field.name}
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
                       />
-                    </FormControl>
-                    <div className="space-y-1">
-                      <Label htmlFor="confirm-delete" className="cursor-pointer text-sm leading-none font-medium">
-                        I understand this action is permanent and cannot be undone
-                      </Label>
-                      <p className="text-muted-foreground text-xs">
-                        By checking this box, you acknowledge that all your data will be permanently deleted
-                      </p>
+                      <div className="space-y-1">
+                        <Label
+                          htmlFor="confirm-delete"
+                          className="cursor-pointer text-sm leading-none font-medium"
+                        >
+                          I understand this action is permanent and cannot be undone
+                        </Label>
+                        <p className="text-muted-foreground text-xs">
+                          By checking this box, you acknowledge that all your data will be permanently deleted
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <FormMessage className="text-xs" />
-                </FormItem>
-              )}
-            />
-
-            <Button type="submit" variant="destructive" className="w-full">
-              Delete Account
-            </Button>
-          </form>
-        </Form>
+                    <FieldContent>{isInvalid && <FieldError errors={field.state.meta.errors} />}</FieldContent>
+                  </Field>
+                );
+              }}
+            </form.Field>
+          </FieldGroup>
+          <Button type="submit" variant="destructive" className="w-full">
+            Delete Account
+          </Button>
+        </form>
       </section>
 
       <Separator />

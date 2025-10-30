@@ -6,17 +6,13 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 
-type Color = { name: string; hex: string };
-type Category = { id: string; name: string };
-type ImageType = "PRIMARY" | "SECONDARY";
-
 interface ProductCardProps {
-  product: RouterOutputs["product"]["getPaginatedProducts"];
+  product: RouterOutputs["product"]["getPaginatedProducts"][number];
 }
 
 export function ProductCard({ product }: ProductCardProps) {
   const primaryImage =
-    product.variants[0]?.images.find(img => img.type === "PRIMARY")?.imageUrl ??
+    product.variants[0]?.images.find(img => img.type === "DEFAULT")?.imageUrl ??
     product.variants[0]?.images[0]?.imageUrl ??
     "";
 
@@ -55,7 +51,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <CardContent className="grid gap-3 p-4">
           <div className="flex items-center justify-between">
-            <Badge variant="outline">{product.category.name}</Badge>
+            <Badge variant="outline">{product.category}</Badge>
             <span className="text-muted-foreground flex items-center gap-1 text-xs">
               <Clock className="h-3 w-3" />
               {new Date(product.createdAt).toLocaleDateString()}
@@ -84,12 +80,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
           <div className="flex items-center gap-2">
             {product.variants.slice(0, 5).map(v => (
-              <div
-                key={v.id}
-                title={v.color.name}
-                className="border-border h-5 w-5 rounded-full border"
-                style={{ backgroundColor: v.color.hex }}
-              />
+              <div key={v.id} title={v.color} className="border-border h-5 w-5 rounded-full border" />
             ))}
             {product.variants.length > 5 && (
               <span className="text-muted-foreground text-xs">+{product.variants.length - 5}</span>

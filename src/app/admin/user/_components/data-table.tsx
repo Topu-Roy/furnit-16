@@ -179,6 +179,7 @@ export function UserDataTable() {
     offset: pageIndex * pageSize,
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: usersList?.users ?? [],
     columns,

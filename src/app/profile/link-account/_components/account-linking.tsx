@@ -1,6 +1,6 @@
 "use client";
 
-import { auth } from "@/auth/auth";
+import type { auth } from "@/auth/auth";
 import { useLinkSocialProviderMutation, useUnlinkSocialProviderMutation } from "@/auth/hooks/mutations";
 import { SUPPORTED_OAUTH_PROVIDER_DETAILS, SUPPORTED_OAUTH_PROVIDERS } from "@/auth/o-auth-providers";
 import type { SupportedOAuthProvider } from "@/auth/o-auth-providers";
